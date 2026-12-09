@@ -180,15 +180,21 @@ function PollDetail({ poll, responses }) {
 
       {/* 集計表 */}
       <Card className="overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
+        <div className="overflow-x-auto sm:overflow-visible">
+          <table className="w-full text-sm table-fixed sm:table-auto">
             <thead>
               <tr className="bg-surface2 text-xs">
-                <th className="sticky left-0 bg-surface2 text-left px-3 py-2 font-medium text-muted">日付</th>
+                <th className="sticky left-0 bg-surface2 text-left pl-2 pr-1 sm:px-3 py-2 font-medium text-muted w-[4.25rem] sm:w-auto">日付</th>
                 {MEMBERS.map((m) => (
-                  <th key={m} className="px-2 py-2 font-medium whitespace-nowrap" style={{ color: COLORS[MEMBER_COLORS[m]].hex }}>{m}</th>
+                  <th key={m} className="px-0 sm:px-2 py-2 font-medium whitespace-nowrap" style={{ color: COLORS[MEMBER_COLORS[m]].hex }} title={m}>
+                    <span className="sm:hidden">{m.slice(0, 2)}</span>
+                    <span className="hidden sm:inline">{m}</span>
+                  </th>
                 ))}
-                <th className="px-3 py-2 font-medium text-muted text-right">集計</th>
+                <th className="pl-1 pr-2 sm:px-3 py-2 font-medium text-muted text-right w-[3rem] sm:w-auto whitespace-nowrap">
+                  <span className="sm:hidden"><span className="text-emerald-400">○</span><span className="text-amber-300">△</span><span className="text-red-400">×</span></span>
+                  <span className="hidden sm:inline">集計</span>
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -197,19 +203,24 @@ function PollDetail({ poll, responses }) {
                 const c = stats[d]
                 return (
                   <tr key={d} className={cn('border-t border-border', highlight(d))}>
-                    <td className={cn('sticky left-0 bg-surface px-3 py-1.5 num whitespace-nowrap', dow === 0 ? 'text-red-400' : dow === 6 ? 'text-blue-400' : '')}>{mdw(d)}</td>
+                    <td className={cn('sticky left-0 bg-surface pl-2 pr-1 sm:px-3 py-1.5 num whitespace-nowrap text-xs sm:text-sm', dow === 0 ? 'text-red-400' : dow === 6 ? 'text-blue-400' : '')}>{mdw(d)}</td>
                     {MEMBERS.map((m) => {
                       const a = byMember[m]?.responses?.[d]
                       const memo = byMember[m]?.date_memos?.[d]
                       return (
-                        <td key={m} className="text-center px-2 py-1.5" title={memo || ''}>
+                        <td key={m} className="text-center px-0 sm:px-2 py-1.5" title={memo || ''}>
                           <span className={cn('text-base', MARK_CLS[a])}>{a ? ANSWER_MARK[a] : <span className="text-white/15">−</span>}</span>
                           {memo && <sup className="text-amber-300">*</sup>}
                         </td>
                       )
                     })}
-                    <td className="px-3 py-1.5 text-right whitespace-nowrap num text-xs">
-                      <span className="text-emerald-400">○{c.ok}</span> <span className="text-amber-300">△{c.maybe}</span> <span className="text-red-400">×{c.ng}</span>
+                    <td className="pl-1 pr-2 sm:px-3 py-1.5 text-right whitespace-nowrap num text-[11px] sm:text-xs">
+                      <span className="sm:hidden">
+                        <span className="text-emerald-400">{c.ok}</span><span className="text-white/25">/</span><span className="text-amber-300">{c.maybe}</span><span className="text-white/25">/</span><span className="text-red-400">{c.ng}</span>
+                      </span>
+                      <span className="hidden sm:inline">
+                        <span className="text-emerald-400">○{c.ok}</span> <span className="text-amber-300">△{c.maybe}</span> <span className="text-red-400">×{c.ng}</span>
+                      </span>
                     </td>
                   </tr>
                 )
